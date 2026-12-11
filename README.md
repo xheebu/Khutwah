@@ -1,1 +1,1 @@
-Khuthwah Proj yayy 👏👏👏 
+Khutwah Project yayy 👏 🎀
