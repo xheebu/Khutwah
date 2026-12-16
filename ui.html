@@ -1,0 +1,2612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khutwah — Islamic Quiz &amp; Prayer Tracker</title>
+<style>
+  :root {
+    --bg: #f6f2e9;
+    --bg-accent: #ede5d4;
+    --surface: #ffffff;
+    --surface-2: #fbf9f4;
+    --surface-glass: rgba(255, 255, 255, 0.82);
+    --ink: #0f241f;
+    --ink-soft: #435953;
+    --muted: #6e827b;
+    --line: rgba(15, 36, 31, 0.1);
+    --line-strong: rgba(15, 36, 31, 0.18);
+
+    --emerald-950: #07261f;
+    --emerald-900: #0b3b30;
+    --emerald-800: #0e5242;
+    --emerald-700: #116955;
+    --emerald-100: #e7f4ef;
+    --emerald-200: #c3e4d8;
+
+    --gold-600: #b2861c;
+    --gold-500: #c99b2a;
+    --gold-400: #dfb74f;
+    --gold-100: #fbf3dc;
+
+    --amber-700: #a66410;
+    --amber-100: #fdf3e1;
+    --amber-200: #efd3a0;
+
+    --rose-700: #a83c36;
+    --rose-100: #fceceb;
+    --rose-200: #eec0bd;
+
+    --shadow-sm: 0 2px 8px -2px rgba(10, 32, 26, 0.06), 0 1px 2px rgba(10, 32, 26, 0.04);
+    --shadow-md: 0 14px 34px -16px rgba(10, 32, 26, 0.16), 0 2px 6px -1px rgba(10, 32, 26, 0.05);
+    --shadow-lg: 0 26px 56px -22px rgba(10, 32, 26, 0.24);
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 26px;
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    --font-sans: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #081310;
+    --bg-accent: #0d1d19;
+    --surface: #10211d;
+    --surface-2: #152924;
+    --surface-glass: rgba(16, 33, 29, 0.84);
+    --ink: #eef3ef;
+    --ink-soft: #b8c9c2;
+    --muted: #849a92;
+    --line: rgba(238, 243, 239, 0.1);
+    --line-strong: rgba(238, 243, 239, 0.2);
+
+    --emerald-950: #051612;
+    --emerald-900: #0a2921;
+    --emerald-800: #15755e;
+    --emerald-700: #1b8b70;
+    --emerald-100: rgba(27, 139, 112, 0.18);
+    --emerald-200: rgba(45, 190, 154, 0.36);
+
+    --gold-600: #e0b84f;
+    --gold-500: #d9ac3b;
+    --gold-400: #eccb71;
+    --gold-100: rgba(217, 172, 59, 0.16);
+
+    --amber-700: #f0b156;
+    --amber-100: rgba(240, 177, 86, 0.15);
+    --amber-200: rgba(240, 177, 86, 0.35);
+
+    --rose-700: #f0837d;
+    --rose-100: rgba(240, 131, 125, 0.15);
+    --rose-200: rgba(240, 131, 125, 0.35);
+
+    --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 28px 60px -20px rgba(0, 0, 0, 0.7);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(900px 500px at 8% -5%, rgba(17, 105, 85, 0.09), transparent 65%),
+      radial-gradient(760px 440px at 95% 4%, rgba(201, 155, 42, 0.09), transparent 60%);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
+  }
+
+  /* Subtle geometric lattice overlay */
+  .geo-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%230e5242' stroke-width='1'%3E%3Cpolygon points='40,4 50,30 76,40 50,50 40,76 30,50 4,40 30,30'/%3E%3Crect x='19' y='19' width='42' height='42' transform='rotate(45 40 40)'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  [data-theme="dark"] .geo-bg { opacity: 0.055; }
+
+  /* Header / Navbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: linear-gradient(125deg, var(--emerald-950) 0%, var(--emerald-900) 55%, #12493b 100%);
+    color: #f6efe0;
+    border-bottom: 1px solid rgba(223, 183, 79, 0.22);
+    box-shadow: 0 10px 30px -15px rgba(7, 38, 31, 0.6);
+    overflow: hidden;
+  }
+
+  .topbar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23dfb74f' stroke-width='0.9'%3E%3Cpolygon points='32,4 40,24 60,32 40,40 32,60 24,40 4,32 24,24'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .topbar-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 13px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+    user-select: none;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(223, 183, 79, 0.24), rgba(223, 183, 79, 0.06));
+    border: 1px solid rgba(223, 183, 79, 0.42);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: transform 0.4s var(--ease-spring);
+  }
+  .brand:hover .brand-mark { transform: rotate(12deg) scale(1.05); }
+
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-ar {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gold-400);
+    opacity: 0.9;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: rgba(246, 239, 224, 0.68);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .spacer { flex: 1; }
+
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 4px 12px 4px 5px;
+    font-size: 13px;
+    backdrop-filter: blur(8px);
+  }
+  .user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+    color: #1c1506;
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+  }
+  .user-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-badge {
+    background: rgba(223, 183, 79, 0.22);
+    color: var(--gold-400);
+    border: 1px solid rgba(223, 183, 79, 0.35);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f6efe0;
+    border-radius: 999px;
+    height: 35px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.2s, transform 0.2s var(--ease-spring), border-color 0.2s;
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.32); transform: translateY(-1px); }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn.round { width: 35px; padding: 0; justify-content: center; }
+
+  /* Main Container */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 20px 76px;
+  }
+
+  /* Cards & Surfaces */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.3s var(--ease-out), border-color 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+  .card-elevated { box-shadow: var(--shadow-md); }
+
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  h2 { font-size: 20px; font-weight: 700; }
+  h3 { font-size: 16px; font-weight: 600; }
+
+  .muted { color: var(--muted); font-size: 13px; }
+  .small { font-size: 12px; }
+
+  /* Buttons & Interactive Controls */
+  button { font-family: inherit; }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.2s var(--ease-spring), box-shadow 0.25s var(--ease-out), background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--emerald-700), var(--emerald-800));
+    color: #ffffff;
+    box-shadow: 0 8px 20px -8px rgba(14, 82, 66, 0.55);
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 12px 26px -8px rgba(14, 82, 66, 0.65);
+    filter: brightness(1.06);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+    color: #1f1706;
+    box-shadow: 0 8px 20px -8px rgba(201, 155, 42, 0.5);
+  }
+  .btn-gold:hover:not(:disabled) { filter: brightness(1.05); }
+
+  .btn-ghost {
+    background: var(--surface-2);
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .btn-danger-ghost {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  .btn-danger-ghost:hover:not(:disabled) {
+    background: var(--rose-100);
+    border-color: var(--rose-200);
+    color: var(--rose-700);
+  }
+
+  .btn-sm { padding: 7px 13px; font-size: 12.5px; }
+
+  /* Form Controls */
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin: 12px 0 5px;
+    letter-spacing: 0.01em;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--emerald-700);
+    box-shadow: 0 0 0 3px rgba(17, 105, 85, 0.14);
+  }
+
+  /* Auth View */
+  .auth-shell {
+    max-width: 900px;
+    margin: 26px auto 0;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .auth-hero {
+    background: linear-gradient(155deg, var(--emerald-950) 0%, var(--emerald-900) 58%, #155343 100%);
+    color: #f6efe0;
+    border-radius: var(--radius-xl);
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-lg);
+    animation: riseIn 0.6s var(--ease-out) both;
+  }
+  .auth-hero::before {
+    content: "";
+    position: absolute;
+    right: -60px;
+    bottom: -60px;
+    width: 260px;
+    height: 260px;
+    opacity: 0.12;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23dfb74f' stroke-width='1.5'%3E%3Cpolygon points='50,4 62,38 96,50 62,62 50,96 38,62 4,50 38,38'/%3E%3Crect x='22' y='22' width='56' height='56' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='18'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+    animation: slowSpin 60s linear infinite;
+  }
+
+  .auth-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(223, 183, 79, 0.16);
+    border: 1px solid rgba(223, 183, 79, 0.34);
+    color: var(--gold-400);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+
+  .auth-hero h2 {
+    font-family: var(--font-serif);
+    color: #ffffff;
+    font-size: 30px;
+    line-height: 1.2;
+    margin: 18px 0 12px;
+  }
+  .auth-hero p {
+    color: rgba(246, 239, 224, 0.8);
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .auth-features {
+    margin-top: 28px;
+    display: grid;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .auth-feat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    font-size: 13px;
+    color: rgba(246, 239, 224, 0.92);
+  }
+  .auth-feat-ico {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(223, 183, 79, 0.2);
+    color: var(--gold-400);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .auth-card {
+    border-radius: var(--radius-xl);
+    padding: 32px;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: var(--shadow-md);
+    animation: riseIn 0.6s 0.08s var(--ease-out) both;
+  }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .segmented button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    transition: color 0.25s;
+  }
+  .segmented button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .name-field-wrap {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: max-height 0.35s var(--ease-out), opacity 0.25s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+  .name-field-wrap.open {
+    max-height: 92px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Navigation Tabs */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+    z-index: 1;
+    transition: color 0.25s var(--ease-out), background-color 0.25s var(--ease-out), transform 0.2s var(--ease-spring);
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.on {
+    background: linear-gradient(135deg, var(--emerald-700), var(--emerald-800));
+    color: #fff;
+    box-shadow: 0 6px 14px -6px rgba(14, 82, 66, 0.55);
+  }
+  .tab-btn svg { width: 15px; height: 15px; opacity: 0.85; }
+
+  /* Tab View Animations */
+  .tab-panel {
+    animation: panelEnter 0.42s var(--ease-out) both;
+  }
+
+  /* Hero Summary Banner for Prayer Tracker */
+  .prayer-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .ring-card {
+    background: linear-gradient(160deg, var(--emerald-950) 0%, var(--emerald-900) 100%);
+    color: #f6efe0;
+    border: 1px solid rgba(223, 183, 79, 0.25);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+  .ring-card h3 { color: #ffffff; font-size: 18px; }
+  .ring-card .muted { color: rgba(246, 239, 224, 0.72); }
+
+  .ring-wrap {
+    position: relative;
+    width: 162px;
+    height: 162px;
+    margin: 18px auto 14px;
+    display: grid;
+    place-items: center;
+  }
+  .ring-svg { width: 162px; height: 162px; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 11; }
+  .ring-fill {
+    fill: none;
+    stroke: url(#goldGrad);
+    stroke-width: 11;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.85s var(--ease-out);
+  }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-value {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+  }
+  .ring-label { font-size: 11.5px; color: var(--gold-400); margin-top: 5px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; }
+
+  .mini-legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .mini-stat b { display: block; font-size: 18px; color: #fff; }
+  .mini-stat span { font-size: 11px; color: rgba(246, 239, 224, 0.7); }
+
+  .date-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .date-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+  }
+  .date-nav input[type="date"] {
+    width: auto;
+    border: none;
+    background: transparent;
+    padding: 5px 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .date-nav input[type="date"]:focus { box-shadow: none; }
+  .date-step {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface);
+    color: var(--ink-soft);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s, color 0.15s;
+  }
+  .date-step:hover { color: var(--ink); transform: scale(1.06); }
+
+  /* Prayer Rows */
+  .prayer-list { display: grid; gap: 10px; }
+
+  .prayer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    transition: transform 0.25s var(--ease-out), border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
+    animation: staggerIn 0.42s var(--ease-out) calc(var(--i, 0) * 55ms) both;
+  }
+  .prayer-row:hover {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-1px);
+  }
+  .prayer-row.status-prayed { border-left: 4px solid var(--emerald-700); background: var(--surface); }
+  .prayer-row.status-qada { border-left: 4px solid var(--amber-700); background: var(--surface); }
+  .prayer-row.status-missed { border-left: 4px solid var(--rose-700); background: var(--surface); }
+
+  .prayer-info { display: flex; align-items: center; gap: 13px; }
+  .prayer-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--emerald-100);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: transform 0.3s var(--ease-spring), background-color 0.25s;
+  }
+  .prayer-row.status-prayed .prayer-icon { background: var(--emerald-100); color: var(--emerald-700); }
+  .prayer-row.status-qada .prayer-icon { background: var(--amber-100); color: var(--amber-700); }
+  .prayer-row.status-missed .prayer-icon { background: var(--rose-100); color: var(--rose-700); }
+  .prayer-row:hover .prayer-icon { transform: scale(1.06); }
+
+  .prayer-name { font-weight: 700; font-size: 15.5px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .prayer-ar { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .prayer-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .status-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .status-pill {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s var(--ease-spring);
+  }
+  .status-pill:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .status-pill:active { transform: scale(0.94); }
+
+  .status-pill.on-prayed {
+    background: var(--emerald-700);
+    border-color: var(--emerald-700);
+    color: #fff;
+    box-shadow: 0 5px 14px -5px rgba(17, 105, 85, 0.55);
+  }
+  .status-pill.on-qada {
+    background: var(--amber-700);
+    border-color: var(--amber-700);
+    color: #fff;
+    box-shadow: 0 5px 14px -5px rgba(166, 100, 16, 0.5);
+  }
+  .status-pill.on-missed {
+    background: var(--rose-700);
+    border-color: var(--rose-700);
+    color: #fff;
+    box-shadow: 0 5px 14px -5px rgba(168, 60, 54, 0.5);
+  }
+
+  .undo-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .undo-btn:hover:not(:disabled) { background: var(--surface); color: var(--ink); border-color: var(--line-strong); transform: rotate(-25deg); }
+  .undo-btn:disabled { opacity: 0.28; cursor: default; }
+
+  /* Statistics Dashboard */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+    animation: staggerIn 0.45s var(--ease-out) calc(var(--i, 0) * 65ms) both;
+  }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .kpi-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--emerald-100);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+  }
+  .kpi-ico.gold { background: var(--gold-100); color: var(--gold-600); }
+  .kpi-val {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .stats-split {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 18px;
+  }
+
+  .chart-bars {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    align-items: end;
+    height: 190px;
+    padding: 16px 8px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chart-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+    position: relative;
+  }
+  .chart-stack {
+    width: 100%;
+    max-width: 34px;
+    height: 135px;
+    background: var(--surface-2);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column-reverse;
+    border: 1px solid var(--line);
+    position: relative;
+  }
+  .seg-prayed { background: var(--emerald-700); transition: height 0.7s var(--ease-out); }
+  .seg-qada { background: var(--amber-700); transition: height 0.7s var(--ease-out); }
+  .seg-missed { background: var(--rose-700); transition: height 0.7s var(--ease-out); }
+  .chart-day { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .chart-tip {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .bar-row { margin-bottom: 14px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13.5px; }
+  .bar-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-fill-prayed {
+    height: 100%;
+    background: linear-gradient(90deg, var(--emerald-800), var(--emerald-700));
+    transition: width 0.8s var(--ease-out);
+  }
+  .bar-fill-qada {
+    height: 100%;
+    background: var(--amber-700);
+    transition: width 0.8s var(--ease-out);
+  }
+
+  /* Challenges Grid */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 210px; max-width: 340px; }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search-wrap input { padding-left: 36px; border-radius: 999px; }
+
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pill {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-pill:hover { border-color: var(--line-strong); color: var(--ink); }
+  .filter-pill.on { background: var(--emerald-700); border-color: var(--emerald-700); color: #fff; }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+
+  .challenge-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), border-color 0.28s;
+    animation: staggerIn 0.45s var(--ease-out) calc(var(--i, 0) * 55ms) both;
+  }
+  .challenge-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--emerald-200);
+  }
+
+  .badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  .badge-cat { background: var(--emerald-100); color: var(--emerald-700); }
+  .badge-diff { background: var(--gold-100); color: var(--gold-600); }
+  .badge-draft { background: var(--amber-100); color: var(--amber-700); }
+  .badge-live { background: var(--emerald-100); color: var(--emerald-700); }
+  .badge-done { background: var(--emerald-100); color: var(--emerald-700); }
+  .badge-active { background: var(--gold-100); color: var(--gold-600); }
+  .badge-abandoned { background: var(--rose-100); color: var(--rose-700); }
+
+  .ch-title { font-family: var(--font-serif); font-size: 18px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+  .ch-desc { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+
+  .ch-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 600;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .ch-meta span { display: inline-flex; align-items: center; gap: 5px; }
+
+  /* Quiz Player */
+  .quiz-shell { max-width: 720px; margin: 0 auto; animation: panelEnter 0.4s var(--ease-out) both; }
+  .quiz-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .quiz-progress-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--emerald-700), var(--gold-500));
+    border-radius: 999px;
+    transition: width 0.55s var(--ease-out);
+  }
+
+  .quiz-question {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    line-height: 1.35;
+    margin: 6px 0 20px;
+    color: var(--ink);
+  }
+
+  .option-list { display: grid; gap: 10px; }
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    background: var(--surface-2);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 14.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    transition: transform 0.2s var(--ease-out), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    animation: staggerIn 0.35s var(--ease-out) calc(var(--i, 0) * 50ms) both;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--emerald-700);
+    transform: translateX(4px);
+    box-shadow: var(--shadow-sm);
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .option-key {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option-btn.correct {
+    border-color: var(--emerald-700);
+    background: var(--emerald-100);
+    color: var(--emerald-700);
+    font-weight: 600;
+    animation: popScale 0.36s var(--ease-spring);
+  }
+  .option-btn.correct .option-key {
+    background: var(--emerald-700);
+    border-color: var(--emerald-700);
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--rose-700);
+    background: var(--rose-100);
+    color: var(--rose-700);
+    animation: shakeX 0.42s ease;
+  }
+  .option-btn.wrong .option-key {
+    background: var(--rose-700);
+    border-color: var(--rose-700);
+    color: #fff;
+  }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 13.5px;
+    line-height: 1.55;
+    animation: riseIn 0.3s var(--ease-out) both;
+  }
+  .feedback-box.ok { border-color: var(--emerald-200); background: var(--emerald-100); color: var(--ink); }
+  .feedback-box.no { border-color: var(--rose-200); background: var(--rose-100); color: var(--ink); }
+
+  /* Completion Screen */
+  .result-card {
+    text-align: center;
+    padding: 38px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-ring {
+    width: 150px;
+    height: 150px;
+    margin: 12px auto 18px;
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .score-ring svg { width: 150px; height: 150px; transform: rotate(-90deg); }
+
+  /* My Challenges List */
+  .attempt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 15px 18px;
+    margin-bottom: 10px;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+    animation: staggerIn 0.38s var(--ease-out) calc(var(--i, 0) * 45ms) both;
+  }
+  .attempt-row:hover { background: var(--surface); border-color: var(--line-strong); }
+
+  .attempt-progress {
+    width: 180px;
+    height: 6px;
+    background: var(--bg-accent);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 7px;
+  }
+  .attempt-progress span { display: block; height: 100%; background: var(--emerald-700); border-radius: 999px; transition: width 0.5s var(--ease-out); }
+
+  /* Admin Studio */
+  .admin-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  .draft-q-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .switch-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--emerald-700); cursor: pointer; }
+
+  /* Empty States & Skeletons */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+  }
+  .empty-state svg { width: 42px; height: 42px; margin-bottom: 10px; opacity: 0.55; color: var(--emerald-700); }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--bg-accent) 50%, var(--surface-2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.3s infinite linear;
+    border-radius: var(--radius-md);
+    height: 64px;
+    margin-bottom: 10px;
+  }
+
+  /* Toast Stack */
+  .toast-stack {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 100;
+    display: grid;
+    gap: 10px;
+    max-width: 340px;
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    background: var(--emerald-950);
+    color: #f6efe0;
+    border: 1px solid rgba(223, 183, 79, 0.35);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toastIn 0.35s var(--ease-spring) both;
+  }
+  .toast.error { background: #591d1a; border-color: rgba(240, 131, 125, 0.45); }
+  .toast.out { animation: toastOut 0.25s var(--ease-out) forwards; }
+
+  /* Confetti Canvas */
+  .confetti-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 8px;
+    height: 12px;
+    top: -12px;
+    border-radius: 2px;
+    animation: confettiFall 2.2s var(--ease-out) forwards;
+  }
+
+  .error-text { color: var(--rose-700); font-size: 13px; margin: 10px 0 0; font-weight: 500; min-height: 18px; }
+  .flex { display: flex; gap: 8px; align-items: center; }
+  .hidden { display: none !important; }
+
+  /* Keyframes */
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes panelEnter {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes staggerIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes popScale {
+    0% { transform: scale(0.98); }
+    50% { transform: scale(1.018); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(5px); }
+    70% { transform: translateX(-3px); }
+    85% { transform: translateX(2px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateY(10px) scale(0.95); }
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(340px) rotate(520deg); opacity: 0; }
+  }
+
+  /* Responsive */
+  @media (max-width: 880px) {
+    .auth-shell { grid-template-columns: 1fr; }
+    .prayer-layout { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-split { grid-template-columns: 1fr; }
+    .admin-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 540px) {
+    .topbar-inner { padding: 11px 14px; }
+    .user-name, .brand-sub { display: none; }
+    main { padding: 18px 14px 64px; }
+    .card { padding: 18px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tab-btn { padding: 7px 11px; font-size: 12.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="geo-bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" onclick="return false;">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dfb74f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9" />
+          <circle cx="12" cy="12" r="2.2" fill="#dfb74f" stroke="none"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">Khutwah <span class="brand-ar">خُطْوَة</span></div>
+        <div class="brand-sub">Prayer &amp; Knowledge Companion</div>
+      </div>
+    </a>
+
+    <span class="spacer"></span>
+
+    <div class="header-actions">
+      <div id="userChip" class="user-chip hidden">
+        <div class="user-avatar" id="userAvatar">K</div>
+        <span class="user-name" id="who"></span>
+        <span class="admin-badge hidden" id="adminBadge">Admin</span>
+      </div>
+
+      <button class="icon-btn round" id="themeToggle" title="Toggle theme" aria-label="Toggle color theme">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <button class="icon-btn hidden" id="logout">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Sign out</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- AUTH VIEW -->
+  <section id="authView" class="auth-shell">
+    <div class="auth-hero">
+      <div>
+        <span class="auth-kicker">One mindful step daily</span>
+        <h2>Guard your prayers. Deepen your knowledge.</h2>
+        <p>Khutwah helps you track the five daily prayers with clarity and build lasting consistency through curated Islamic knowledge challenges.</p>
+      </div>
+      <div class="auth-features">
+        <div class="auth-feat">
+          <div class="auth-feat-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </div>
+          <span>Daily Salah log with Prayed, Qada &amp; instant streak insights</span>
+        </div>
+        <div class="auth-feat">
+          <div class="auth-feat-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <span>Interactive Fiqh, Aqeedah &amp; Qur'an quizzes with explanations</span>
+        </div>
+        <div class="auth-feat">
+          <div class="auth-feat-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <span>7-day &amp; 30-day visual trends across all five prayers</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card auth-card">
+      <div class="segmented" role="tablist">
+        <button type="button" id="modeLogin" class="active">Sign in</button>
+        <button type="button" id="modeRegister">Create account</button>
+      </div>
+
+      <h2 id="authHeading" style="margin-bottom:4px">Welcome back</h2>
+      <p class="muted" id="authSub" style="margin:0 0 10px">Sign in to continue your prayer log and challenges.</p>
+
+      <form id="authForm">
+        <div class="name-field-wrap" id="nameWrap">
+          <label for="name">Full name</label>
+          <input id="name" placeholder="Your name" autocomplete="name">
+        </div>
+
+        <label for="email">Email address</label>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="At least 6 characters" autocomplete="current-password" required>
+
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;margin-top:18px;padding:12px 20px;">
+          Sign in
+        </button>
+        <p class="error-text" id="authError" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP VIEW -->
+  <section id="appView" class="hidden">
+    <div class="nav-bar">
+      <nav class="tabs" aria-label="Primary sections">
+        <button class="tab-btn on" data-tab="prayer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span>Prayer Tracker</span>
+        </button>
+        <button class="tab-btn" data-tab="stats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Statistics</span>
+        </button>
+        <button class="tab-btn" data-tab="challenges">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5"/></svg>
+          <span>Challenges</span>
+        </button>
+        <button class="tab-btn" data-tab="mine">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>My Challenges</span>
+        </button>
+        <button class="tab-btn hidden" id="adminTab" data-tab="admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Studio</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- TAB: PRAYER TRACKER -->
+    <div id="tab-prayer" class="tab-panel">
+      <div class="prayer-layout">
+        <aside class="ring-card">
+          <h3>Daily Completion</h3>
+          <p class="muted" id="ringDateLabel" style="margin:4px 0 0">Today</p>
+
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 140 140">
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#eccb71"/>
+                  <stop offset="100%" stop-color="#c99b2a"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="70" cy="70" r="56"/>
+              <circle class="ring-fill" id="dailyRing" cx="70" cy="70" r="56" stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-value" id="ringCount">0/5</div>
+              <div class="ring-label" id="ringHint">Begin your day</div>
+            </div>
+          </div>
+
+          <div class="mini-legend">
+            <div class="mini-stat"><b id="cntPrayed">0</b><span>Prayed</span></div>
+            <div class="mini-stat"><b id="cntQada">0</b><span>Qada</span></div>
+            <div class="mini-stat"><b id="cntMissed">0</b><span>Missed</span></div>
+          </div>
+        </aside>
+
+        <div class="card card-elevated" style="margin-bottom:0">
+          <div class="date-toolbar">
+            <div>
+              <h2>Daily Prayers</h2>
+              <p class="muted" id="prettyDate" style="margin:3px 0 0"></p>
+            </div>
+            <div class="flex">
+              <div class="date-nav">
+                <button class="date-step" id="prevDay" title="Previous day" aria-label="Previous day">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <input id="date" type="date" aria-label="Select prayer date">
+                <button class="date-step" id="nextDay" title="Next day" aria-label="Next day">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="todayBtn">Today</button>
+            </div>
+          </div>
+          <div id="prayerList" class="prayer-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: STATISTICS -->
+    <div id="tab-stats" class="tab-panel hidden">
+      <div class="toolbar">
+        <div>
+          <h2>Prayer Insights</h2>
+          <p class="muted" style="margin:3px 0 0">Consistency trends across your recorded prayers</p>
+        </div>
+        <div class="filter-pills" id="statsRangePills">
+          <button class="filter-pill" data-days="7">7 days</button>
+          <button class="filter-pill on" data-days="30">30 days</button>
+          <button class="filter-pill" data-days="90">90 days</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statCards"></div>
+
+      <div class="stats-split">
+        <div class="card" style="margin-bottom:0">
+          <div class="flex" style="justify-content:space-between;margin-bottom:6px">
+            <h3>Last 7 Days</h3>
+            <div class="flex small muted" style="gap:12px">
+              <span class="flex" style="gap:5px"><i style="width:9px;height:9px;border-radius:3px;background:var(--emerald-700);display:inline-block"></i>Prayed</span>
+              <span class="flex" style="gap:5px"><i style="width:9px;height:9px;border-radius:3px;background:var(--amber-700);display:inline-block"></i>Qada</span>
+              <span class="flex" style="gap:5px"><i style="width:9px;height:9px;border-radius:3px;background:var(--rose-700);display:inline-block"></i>Missed</span>
+            </div>
+          </div>
+          <div id="statSeries" class="chart-bars"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+          <h3 style="margin-bottom:14px">By Prayer</h3>
+          <div id="statBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: CHALLENGES -->
+    <div id="tab-challenges" class="tab-panel hidden">
+      <div class="toolbar">
+        <div>
+          <h2>Knowledge Challenges</h2>
+          <p class="muted" style="margin:3px 0 0">Test your understanding with curated short quizzes</p>
+        </div>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="chSearch" type="search" placeholder="Search challenges...">
+        </div>
+      </div>
+      <div class="filter-pills" id="chFilters" style="margin-bottom:16px"></div>
+      <div id="challengeList" class="cards-grid"></div>
+    </div>
+
+    <!-- TAB: MY CHALLENGES -->
+    <div id="tab-mine" class="tab-panel hidden">
+      <div class="toolbar">
+        <div>
+          <h2>My Challenges</h2>
+          <p class="muted" style="margin:3px 0 0">Resume active quizzes or review completed scores</p>
+        </div>
+        <div class="filter-pills" id="mineFilters">
+          <button class="filter-pill on" data-status="all">All</button>
+          <button class="filter-pill" data-status="active">Active</button>
+          <button class="filter-pill" data-status="completed">Completed</button>
+          <button class="filter-pill" data-status="abandoned">Abandoned</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div id="mineList"></div>
+      </div>
+    </div>
+
+    <!-- TAB: ADMIN STUDIO -->
+    <div id="tab-admin" class="tab-panel hidden">
+      <div class="admin-layout">
+        <div class="card" style="margin-bottom:0">
+          <div class="flex" style="justify-content:space-between;margin-bottom:10px">
+            <h2 id="adminFormTitle">Create Challenge</h2>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="cancelEditBtn">Cancel edit</button>
+          </div>
+
+          <label for="chTitle">Challenge title</label>
+          <input id="chTitle" placeholder="Foundations of Salah">
+
+          <label for="chDesc">Description</label>
+          <textarea id="chDesc" rows="2" placeholder="A concise summary of what learners will cover..."></textarea>
+
+          <div class="grid-3">
+            <div><label for="chCat">Category</label><input id="chCat" value="Fiqh"></div>
+            <div><label for="chDiff">Difficulty</label>
+              <select id="chDiff">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+            <div><label for="chMin">Minutes</label><input id="chMin" type="number" value="8" min="1" max="120"></div>
+          </div>
+
+          <div class="grid-2">
+            <div><label for="chPts">Points</label><input id="chPts" type="number" value="50" min="5" max="1000"></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:6px">
+              <label class="switch-row" style="margin:0">
+                <input type="checkbox" id="chPub" checked>
+                <span>Published (visible to all)</span>
+              </label>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 12px">
+          <h3>Add Question</h3>
+
+          <label for="qPrompt">Question prompt</label>
+          <input id="qPrompt" placeholder="How many prayers are obligatory each day?">
+
+          <div class="grid-2">
+            <div><label for="o0">Option A (1)</label><input id="o0" placeholder="First option"></div>
+            <div><label for="o1">Option B (2)</label><input id="o1" placeholder="Second option"></div>
+            <div><label for="o2">Option C (3)</label><input id="o2" placeholder="Third option"></div>
+            <div><label for="o3">Option D (4)</label><input id="o3" placeholder="Fourth option"></div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="qCorrect">Correct option</label>
+              <select id="qCorrect">
+                <option value="1">Option A (1)</option>
+                <option value="2">Option B (2)</option>
+                <option value="3">Option C (3)</option>
+                <option value="4">Option D (4)</option>
+              </select>
+            </div>
+            <div><label for="qWhy">Explanation (shown after answer)</label><input id="qWhy" placeholder="Brief helpful explanation..."></div>
+          </div>
+
+          <div class="flex" style="margin-top:16px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost" id="addQuestion">+ Add question to draft</button>
+            <button type="button" class="btn btn-primary" id="saveChallenge">Save challenge</button>
+          </div>
+
+          <div id="draftSummary" style="margin-top:14px">
+            <div class="muted" id="qCount">0 questions in draft</div>
+            <div id="draftList"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+          <h3 style="margin-bottom:12px">Existing Challenges</h3>
+          <div id="adminList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ PLAYER VIEW -->
+    <div id="quizView" class="hidden"></div>
+  </section>
+</main>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script>
+  (function () {
+    function localToday() {
+      var d = new Date();
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+
+    var PRAYERS = [
+      { key: 'Fajr', ar: 'الفجر', note: 'Dawn before sunrise' },
+      { key: 'Dhuhr', ar: 'الظهر', note: 'Midday after zenith' },
+      { key: 'Asr', ar: 'العصر', note: 'Afternoon prayer' },
+      { key: 'Maghrib', ar: 'المغرب', note: 'Just after sunset' },
+      { key: 'Isha', ar: 'العشاء', note: 'Nightfall prayer' }
+    ];
+
+    var state = {
+      token: localStorage.getItem('khutwah_token'),
+      user: null,
+      authMode: 'login',
+      activeTab: 'prayer',
+      date: localToday(),
+      statsDays: 30,
+      allChallenges: [],
+      chCategory: 'All',
+      chSearch: '',
+      myAttempts: [],
+      mineFilter: 'all',
+      draft: [],
+      editingChallengeId: null,
+      attempt: null,
+      questions: [],
+      picked: null
+    };
+
+    /* ---- Theme ---- */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('khutwah_theme', theme);
+      var icon = document.getElementById('themeIcon');
+      if (theme === 'dark') {
+        icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+      } else {
+        icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+    }
+    applyTheme(localStorage.getItem('khutwah_theme') || 'light');
+    document.getElementById('themeToggle').onclick = function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    };
+
+    /* ---- Utilities ---- */
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toast(msg, type) {
+      var stack = document.getElementById('toastStack');
+      var el = document.createElement('div');
+      el.className = 'toast' + (type === 'error' ? ' error' : '');
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(function () {
+        el.classList.add('out');
+        setTimeout(function () { el.remove(); }, 260);
+      }, 2800);
+    }
+
+    function api(path, method, body) {
+      var options = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
+      if (state.token) options.headers.Authorization = 'Bearer ' + state.token;
+      if (body !== undefined) options.body = JSON.stringify(body);
+      return fetch(path, options).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (data) {
+          if (!r.ok) throw new Error(data.error || 'Request failed');
+          return data;
+        });
+      });
+    }
+
+    function animateCounter(el, target, suffix) {
+      var start = 0;
+      var dur = 560;
+      var t0 = performance.now();
+      suffix = suffix || '';
+      function tick(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(start + (target - start) * eased) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function prayerIconSvg(key) {
+      if (key === 'Fajr') return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/></svg>';
+      if (key === 'Dhuhr') return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+      if (key === 'Asr') return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="14" r="4"/><line x1="12" y1="4" x2="12" y2="6"/><line x1="5" y1="9" x2="6.5" y2="10.5"/><line x1="19" y1="9" x2="17.5" y2="10.5"/><line x1="2" y1="20" x2="22" y2="20"/></svg>';
+      if (key === 'Maghrib') return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="1" y1="18" x2="23" y2="18"/><polyline points="16 6 12 10 8 6"/><line x1="12" y1="2" x2="12" y2="10"/></svg>';
+      return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><circle cx="18" cy="5" r="1" fill="currentColor"/><circle cx="21" cy="8" r="0.8" fill="currentColor"/></svg>';
+    }
+
+    function formatHumanDate(iso) {
+      if (!iso) return '';
+      var parts = iso.split('-');
+      var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      var today = localToday();
+      var prefix = iso === today ? 'Today — ' : '';
+      return prefix + d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function shiftDate(iso, delta) {
+      var parts = iso.split('-');
+      var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      d.setDate(d.getDate() + delta);
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+
+    /* ---- View Switching ---- */
+    function show(id) {
+      ['authView', 'appView'].forEach(function (v) {
+        document.getElementById(v).classList.toggle('hidden', v !== id);
+      });
+      var isAuth = id === 'authView';
+      document.getElementById('userChip').classList.toggle('hidden', isAuth);
+      document.getElementById('logout').classList.toggle('hidden', isAuth);
+    }
+
+    function showTab(name) {
+      state.activeTab = name;
+      document.querySelectorAll('.tabs .tab-btn').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.tab === name);
+      });
+      ['prayer', 'stats', 'challenges', 'mine', 'admin'].forEach(function (t) {
+        var el = document.getElementById('tab-' + t);
+        if (t === name) {
+          el.classList.remove('hidden');
+          // Retrigger entrance animation smoothly
+          el.style.animation = 'none';
+          el.offsetHeight;
+          el.style.animation = '';
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      document.getElementById('quizView').classList.add('hidden');
+      if (name === 'prayer') loadPrayers();
+      if (name === 'stats') loadStats();
+      if (name === 'challenges') loadChallenges();
+      if (name === 'mine') loadMine();
+      if (name === 'admin') loadAdmin();
+    }
+
+    /* ---- Auth Mode ---- */
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      var isReg = mode === 'register';
+      document.getElementById('modeLogin').classList.toggle('active', !isReg);
+      document.getElementById('modeRegister').classList.toggle('active', isReg);
+      document.getElementById('nameWrap').classList.toggle('open', isReg);
+      document.getElementById('authHeading').textContent = isReg ? 'Create your account' : 'Welcome back';
+      document.getElementById('authSub').textContent = isReg
+        ? 'Start tracking daily prayers and Islamic quizzes.'
+        : 'Sign in to continue your prayer log and challenges.';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create account' : 'Sign in';
+      document.getElementById('authError').textContent = '';
+    }
+    document.getElementById('modeLogin').onclick = function () { setAuthMode('login'); };
+    document.getElementById('modeRegister').onclick = function () { setAuthMode('register'); };
+
+    document.getElementById('authForm').onsubmit = function (e) {
+      e.preventDefault();
+      var btn = document.getElementById('authSubmitBtn');
+      var errEl = document.getElementById('authError');
+      errEl.textContent = '';
+      btn.disabled = true;
+      var path = state.authMode === 'register' ? '/api/register' : '/api/login';
+      var body = {
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+        name: document.getElementById('name').value.trim()
+      };
+      api(path, 'POST', body).then(function (data) {
+        state.token = data.token;
+        localStorage.setItem('khutwah_token', data.token);
+        boot(data.user);
+        toast(state.authMode === 'register' ? 'Account created. Assalamu alaikum!' : 'Signed in successfully');
+      }).catch(function (err) {
+        errEl.textContent = err.message;
+      }).finally(function () {
+        btn.disabled = false;
+      });
+    };
+
+    document.getElementById('logout').onclick = function () {
+      api('/api/logout', 'POST').catch(function () {}).finally(function () {
+        localStorage.removeItem('khutwah_token');
+        state.token = null;
+        state.user = null;
+        show('authView');
+        toast('Signed out');
+      });
+    };
+
+    /* ---- Prayer Tracker ---- */
+    function updateRing(prayers) {
+      var prayed = 0, qada = 0, missed = 0;
+      PRAYERS.forEach(function (p) {
+        var s = prayers[p.key];
+        if (s === 'prayed') prayed++;
+        else if (s === 'qada') qada++;
+        else if (s === 'missed') missed++;
+      });
+      var done = prayed + qada;
+      var circ = 2 * Math.PI * 56;
+      var offset = circ * (1 - done / 5);
+      document.getElementById('dailyRing').style.strokeDashoffset = offset.toFixed(2);
+      document.getElementById('ringCount').textContent = done + '/5';
+      document.getElementById('cntPrayed').textContent = prayed;
+      document.getElementById('cntQada').textContent = qada;
+      document.getElementById('cntMissed').textContent = missed;
+      document.getElementById('ringDateLabel').textContent = state.date === localToday() ? 'Today' : state.date;
+
+      var hint = 'Begin your day';
+      if (prayed === 5) hint = 'Alhamdulillah — All 5 prayed!';
+      else if (done === 5) hint = 'All 5 accounted for';
+      else if (done > 0) hint = (5 - done) + ' remaining';
+      document.getElementById('ringHint').textContent = hint;
+    }
+
+    function loadPrayers() {
+      document.getElementById('prettyDate').textContent = formatHumanDate(state.date);
+      document.getElementById('date').value = state.date;
+      var box = document.getElementById('prayerList');
+      if (!box.children.length) {
+        box.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+      }
+      api('/api/prayers?date=' + encodeURIComponent(state.date)).then(function (data) {
+        renderPrayers(data.prayers || {});
+      }).catch(function (err) {
+        toast(err.message, 'error');
+      });
+    }
+
+    function renderPrayers(prayers) {
+      updateRing(prayers);
+      var box = document.getElementById('prayerList');
+      box.innerHTML = '';
+      PRAYERS.forEach(function (p, idx) {
+        var current = prayers[p.key] || '';
+        var row = document.createElement('div');
+        row.className = 'prayer-row' + (current ? ' status-' + current : '');
+        row.style.setProperty('--i', idx);
+
+        var info = document.createElement('div');
+        info.className = 'prayer-info';
+        info.innerHTML =
+          '<div class="prayer-icon">' + prayerIconSvg(p.key) + '</div>' +
+          '<div>' +
+            '<div class="prayer-name">' + esc(p.key) + ' <span class="prayer-ar">' + esc(p.ar) + '</span></div>' +
+            '<div class="prayer-sub">' + esc(p.note) + '</div>' +
+          '</div>';
+
+        var controls = document.createElement('div');
+        controls.className = 'status-pills';
+
+        [
+          { id: 'prayed', label: 'Prayed' },
+          { id: 'qada', label: 'Qada' },
+          { id: 'missed', label: 'Missed' }
+        ].forEach(function (st) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'status-pill' + (current === st.id ? ' on-' + st.id : '');
+          b.textContent = st.label;
+          b.onclick = function () { mark(p.key, st.id); };
+          controls.appendChild(b);
+        });
+
+        var undo = document.createElement('button');
+        undo.type = 'button';
+        undo.className = 'undo-btn';
+        undo.title = 'Clear status';
+        undo.setAttribute('aria-label', 'Clear ' + p.key + ' status');
+        undo.disabled = !current;
+        undo.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>';
+        undo.onclick = function () { undoPrayer(p.key); };
+        controls.appendChild(undo);
+
+        row.appendChild(info);
+        row.appendChild(controls);
+        box.appendChild(row);
+      });
+    }
+
+    function mark(prayer, status) {
+      api('/api/prayers', 'POST', { date: state.date, prayer: prayer, status: status })
+        .then(function (data) {
+          renderPrayers(data.prayers || {});
+          toast(prayer + ' marked as ' + status);
+        })
+        .catch(function (err) { toast(err.message, 'error'); });
+    }
+
+    function undoPrayer(prayer) {
+      api('/api/prayers?date=' + encodeURIComponent(state.date) + '&prayer=' + encodeURIComponent(prayer), 'DELETE')
+        .then(function (data) {
+          renderPrayers(data.prayers || {});
+          toast(prayer + ' cleared');
+        })
+        .catch(function (err) { toast(err.message, 'error'); });
+    }
+
+    document.getElementById('date').onchange = function (e) {
+      if (!e.target.value) return;
+      state.date = e.target.value;
+      loadPrayers();
+    };
+    document.getElementById('prevDay').onclick = function () {
+      state.date = shiftDate(state.date, -1);
+      loadPrayers();
+    };
+    document.getElementById('nextDay').onclick = function () {
+      state.date = shiftDate(state.date, 1);
+      loadPrayers();
+    };
+    document.getElementById('todayBtn').onclick = function () {
+      state.date = localToday();
+      loadPrayers();
+    };
+
+    /* ---- Statistics ---- */
+    document.querySelectorAll('#statsRangePills .filter-pill').forEach(function (b) {
+      b.onclick = function () {
+        state.statsDays = Number(b.dataset.days);
+        document.querySelectorAll('#statsRangePills .filter-pill').forEach(function (x) {
+          x.classList.toggle('on', x === b);
+        });
+        loadStats();
+      };
+    });
+
+    function loadStats() {
+      api('/api/prayers/stats?days=' + state.statsDays).then(function (data) {
+        var cards = document.getElementById('statCards');
+        cards.innerHTML = '';
+        var kpis = [
+          { label: 'Full-Day Streak', val: data.streak || 0, suffix: (data.streak === 1 ? ' day' : ' days'), gold: true, icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 4.5-3 6.5-3 10a5 5 0 0 0 10 0c0-3-2-5-2-7-1 1.5-2 2-2.5 2C14.5 5 13 3.5 12 2z"/></svg>' },
+          { label: 'Kept Rate', val: data.rate || 0, suffix: '%', gold: false, icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>' },
+          { label: 'Prayed On Time', val: data.prayed_total || 0, suffix: '', gold: false, icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>' },
+          { label: 'Total Logged', val: data.total || 0, suffix: '', gold: true, icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' }
+        ];
+        kpis.forEach(function (k, i) {
+          var d = document.createElement('div');
+          d.className = 'kpi-card';
+          d.style.setProperty('--i', i);
+          d.innerHTML =
+            '<div class="kpi-top"><span class="kpi-label">' + esc(k.label) + '</span>' +
+            '<div class="kpi-ico' + (k.gold ? ' gold' : '') + '">' + k.icon + '</div></div>' +
+            '<div class="kpi-val">0</div>';
+          cards.appendChild(d);
+          animateCounter(d.querySelector('.kpi-val'), k.val, k.suffix);
+        });
+
+        // 7-day stacked series
+        var seriesBox = document.getElementById('statSeries');
+        seriesBox.innerHTML = '';
+        var seriesMap = {};
+        (data.series || []).forEach(function (item) { seriesMap[item.date] = item; });
+        var days7 = [];
+        for (var offset = -6; offset <= 0; offset++) {
+          var iso = shiftDate(localToday(), offset);
+          var parts = iso.split('-');
+          var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          var rec = seriesMap[iso] || { prayed: 0, qada: 0, missed: 0 };
+          days7.push({ iso: iso, label: dt.toLocaleDateString(undefined, { weekday: 'short' }), rec: rec });
+        }
+        days7.forEach(function (d) {
+          var col = document.createElement('div');
+          col.className = 'chart-col';
+          var pH = (d.rec.prayed / 5) * 100;
+          var qH = (d.rec.qada / 5) * 100;
+          var mH = (d.rec.missed / 5) * 100;
+          var logged = d.rec.prayed + d.rec.qada + d.rec.missed;
+          col.innerHTML =
+            '<div class="chart-tip">' + logged + '/5</div>' +
+            '<div class="chart-stack" title="' + esc(d.iso) + ': ' + d.rec.prayed + ' prayed, ' + d.rec.qada + ' qada, ' + d.rec.missed + ' missed">' +
+              '<div class="seg-prayed" style="height:0%"></div>' +
+              '<div class="seg-qada" style="height:0%"></div>' +
+              '<div class="seg-missed" style="height:0%"></div>' +
+            '</div>' +
+            '<div class="chart-day">' + esc(d.label) + '</div>';
+          seriesBox.appendChild(col);
+          requestAnimationFrame(function () {
+            col.querySelector('.seg-prayed').style.height = pH + '%';
+            col.querySelector('.seg-qada').style.height = qH + '%';
+            col.querySelector('.seg-missed').style.height = mH + '%';
+          });
+        });
+
+        // Per-prayer breakdown
+        var bars = document.getElementById('statBars');
+        bars.innerHTML = '';
+        PRAYERS.forEach(function (prayer) {
+          var p = (data.per_prayer && data.per_prayer[prayer.key]) || { prayed: 0, qada: 0, missed: 0, total: 0 };
+          var pRate = p.total ? Math.round((p.prayed * 100) / p.total) : 0;
+          var qRate = p.total ? Math.round((p.qada * 100) / p.total) : 0;
+          var row = document.createElement('div');
+          row.className = 'bar-row';
+          row.innerHTML =
+            '<div class="bar-head"><span><strong>' + esc(prayer.key) + '</strong> <span class="muted small">(' + p.prayed + '/' + p.total + ' prayed)</span></span><strong>' + pRate + '%</strong></div>' +
+            '<div class="bar-track"><div class="bar-fill-prayed" style="width:0%"></div><div class="bar-fill-qada" style="width:0%"></div></div>';
+          bars.appendChild(row);
+          requestAnimationFrame(function () {
+            row.querySelector('.bar-fill-prayed').style.width = pRate + '%';
+            row.querySelector('.bar-fill-qada').style.width = qRate + '%';
+          });
+        });
+      }).catch(function (err) { toast(err.message, 'error'); });
+    }
+
+    /* ---- Challenges ---- */
+    function loadChallenges() {
+      var box = document.getElementById('challengeList');
+      if (!state.allChallenges.length) {
+        box.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+      }
+      api('/api/challenges').then(function (data) {
+        state.allChallenges = data.challenges || [];
+        renderCategoryPills();
+        renderChallenges();
+      }).catch(function (err) { toast(err.message, 'error'); });
+    }
+
+    function renderCategoryPills() {
+      var cats = ['All'];
+      state.allChallenges.forEach(function (c) {
+        if (c.category && cats.indexOf(c.category) === -1) cats.push(c.category);
+      });
+      if (cats.indexOf(state.chCategory) === -1) state.chCategory = 'All';
+      var wrap = document.getElementById('chFilters');
+      wrap.innerHTML = '';
+      cats.forEach(function (cat) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'filter-pill' + (state.chCategory === cat ? ' on' : '');
+        b.textContent = cat;
+        b.onclick = function () {
+          state.chCategory = cat;
+          renderCategoryPills();
+          renderChallenges();
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderChallenges() {
+      var box = document.getElementById('challengeList');
+      var q = state.chSearch.trim().toLowerCase();
+      var list = state.allChallenges.filter(function (c) {
+        if (state.chCategory !== 'All' && c.category !== state.chCategory) return false;
+        if (q && (c.title + ' ' + c.description + ' ' + c.category).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      box.innerHTML = '';
+      if (!list.length) {
+        box.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5"/></svg><p style="margin:0;font-weight:600">No matching challenges found</p><p class="muted small">Try clearing your search or category filter.</p></div>';
+        return;
+      }
+      list.forEach(function (c, i) {
+        var card = document.createElement('div');
+        card.className = 'challenge-card';
+        card.style.setProperty('--i', i);
+        card.innerHTML =
+          '<div>' +
+            '<div class="badge-row">' +
+              '<span class="badge badge-cat">' + esc(c.category) + '</span>' +
+              '<span class="badge badge-diff">' + esc(c.difficulty) + '</span>' +
+              (!c.published ? '<span class="badge badge-draft">Draft</span>' : '') +
+            '</div>' +
+            '<div class="ch-title">' + esc(c.title) + '</div>' +
+            '<p class="ch-desc">' + esc(c.description || 'Sharpen your understanding with focused questions and explanations.') + '</p>' +
+          '</div>' +
+          '<div>' +
+            '<div class="ch-meta">' +
+              '<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' + c.question_count + ' questions</span>' +
+              '<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>' + c.minutes + ' min</span>' +
+              '<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5"/></svg>' + c.points + ' pts</span>' +
+            '</div>' +
+            '<button type="button" class="btn btn-primary" style="width:100%;margin-top:14px">Start Challenge</button>' +
+          '</div>';
+        card.querySelector('button').onclick = function () { startChallenge(c.id); };
+        box.appendChild(card);
+      });
+    }
+
+    document.getElementById('chSearch').oninput = function (e) {
+      state.chSearch = e.target.value;
+      renderChallenges();
+    };
+
+    /* ---- Quiz Engine ---- */
+    function startChallenge(id) {
+      api('/api/my-challenges', 'POST', { challenge_id: id }).then(function (attempt) {
+        state.attempt = attempt;
+        state.picked = null;
+        return api('/api/challenges/' + id + '/questions');
+      }).then(function (data) {
+        state.questions = data.questions || [];
+        renderQuiz();
+      }).catch(function (err) { toast(err.message, 'error'); });
+    }
+
+    function resumeAttempt(id, challengeId) {
+      api('/api/my-challenges/' + id).then(function (attempt) {
+        state.attempt = attempt;
+        state.picked = null;
+        return api('/api/challenges/' + challengeId + '/questions');
+      }).then(function (data) {
+        state.questions = data.questions || [];
+        renderQuiz();
+      }).catch(function (err) { toast(err.message, 'error'); });
+    }
+
+    function renderQuiz() {
+      var attempt = state.attempt;
+      var view = document.getElementById('quizView');
+      ['tab-prayer', 'tab-stats', 'tab-challenges', 'tab-mine', 'tab-admin'].forEach(function (t) {
+        document.getElementById(t).classList.add('hidden');
+      });
+      view.classList.remove('hidden');
+
+      if (attempt.status === 'completed') {
+        var circ = 2 * Math.PI * 56;
+        var pct = Math.max(0, Math.min(100, attempt.score || 0));
+        var offset = circ * (1 - pct / 100);
+        view.innerHTML =
+          '<div class="quiz-shell"><div class="card card-elevated result-card">' +
+            '<div class="confetti-layer" id="confettiLayer"></div>' +
+            '<span class="badge badge-done" style="margin-bottom:10px;display:inline-block">Challenge Completed</span>' +
+            '<h2>' + esc(attempt.title) + '</h2>' +
+            '<div class="score-ring">' +
+              '<svg viewBox="0 0 140 140"><circle class="ring-track" style="stroke:var(--bg-accent)" cx="70" cy="70" r="56"/>' +
+              '<circle class="ring-fill" id="scoreRingFill" style="stroke:var(--emerald-700)" cx="70" cy="70" r="56" stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + circ.toFixed(2) + '"/></svg>' +
+              '<div class="ring-center"><div class="ring-value" id="scoreNum" style="color:var(--ink)">0%</div><div class="muted small">Score</div></div>' +
+            '</div>' +
+            '<p class="muted" style="font-size:15px">' + attempt.correct_count + ' of ' + attempt.total_questions + ' questions answered correctly</p>' +
+            '<div class="flex" style="justify-content:center;margin-top:20px;flex-wrap:wrap">' +
+              '<button type="button" class="btn btn-primary" id="backMineBtn">My Challenges</button>' +
+              '<button type="button" class="btn btn-ghost" id="moreChBtn">Browse Challenges</button>' +
+            '</div>' +
+          '</div></div>';
+
+        requestAnimationFrame(function () {
+          document.getElementById('scoreRingFill').style.strokeDashoffset = offset.toFixed(2);
+          animateCounter(document.getElementById('scoreNum'), pct, '%');
+          if (pct >= 60) spawnConfetti(document.getElementById('confettiLayer'));
+        });
+        document.getElementById('backMineBtn').onclick = function () { showTab('mine'); };
+        document.getElementById('moreChBtn').onclick = function () { showTab('challenges'); };
+        return;
+      }
+
+      var index = attempt.current_index || 0;
+      var q = state.questions[index];
+      if (!q) {
+        view.innerHTML = '<div class="quiz-shell"><div class="card empty-state"><p>This challenge has no questions yet.</p><button type="button" class="btn btn-ghost" id="exitEmptyQuiz">Back to Challenges</button></div></div>';
+        document.getElementById('exitEmptyQuiz').onclick = function () { showTab('challenges'); };
+        return;
+      }
+
+      var total = attempt.total_questions || state.questions.length;
+      var progressPct = Math.round(((index) / Math.max(1, total)) * 100);
+      var letters = ['A', 'B', 'C', 'D'];
+
+      view.innerHTML =
+        '<div class="quiz-shell"><div class="card card-elevated">' +
+          '<div class="quiz-topbar">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="exitQuizBtn">← Back</button>' +
+            '<span class="muted" style="font-weight:600">' + esc(attempt.title) + '</span>' +
+            '<span class="badge badge-cat">Question ' + (index + 1) + ' of ' + total + '</span>' +
+          '</div>' +
+          '<div class="quiz-progress-track"><div class="quiz-progress-fill" style="width:' + progressPct + '%"></div></div>' +
+          '<div class="quiz-question">' + esc(q.prompt) + '</div>' +
+          '<div class="option-list" id="options"></div>' +
+          '<div id="feedback"></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">' +
+            '<span class="muted small">Tip: Press 1–4 to select, Enter to continue</span>' +
+            '<button type="button" class="btn btn-primary" id="nextBtn" disabled>' + (index >= total - 1 ? 'Finish Quiz' : 'Next Question →') + '</button>' +
+          '</div>' +
+        '</div></div>';
+
+      document.getElementById('exitQuizBtn').onclick = function () { showTab('mine'); };
+      var box = document.getElementById('options');
+      (q.options || []).forEach(function (option, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'option-btn';
+        b.style.setProperty('--i', i);
+        b.innerHTML = '<span class="option-key">' + letters[i] + '</span><span>' + esc(option) + '</span>';
+        b.onclick = function () { pick(i); };
+        box.appendChild(b);
+      });
+      document.getElementById('nextBtn').onclick = nextQuestion;
+    }
+
+    function spawnConfetti(layer) {
+      if (!layer) return;
+      var colors = ['#116955', '#c99b2a', '#dfb74f', '#2dbe9a', '#e8c468'];
+      for (var i = 0; i < 28; i++) {
+        var p = document.createElement('span');
+        p.className = 'confetti-piece';
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.45) + 's';
+        layer.appendChild(p);
+      }
+    }
+
+    function pick(index) {
+      if (state.picked !== null) return;
+      state.picked = index;
+      var q = state.questions[state.attempt.current_index || 0];
+      var buttons = document.querySelectorAll('#options .option-btn');
+      buttons.forEach(function (b, i) {
+        b.disabled = true;
+        if (i === q.correct_index) b.classList.add('correct');
+        else if (i === index) b.classList.add('wrong');
+      });
+      var isRight = index === q.correct_index;
+      var fb = document.getElementById('feedback');
+      fb.innerHTML =
+        '<div class="feedback-box ' + (isRight ? 'ok' : 'no') + '">' +
+          '<strong>' + (isRight ? 'Correct! ' : 'Not quite. ') + '</strong>' +
+          esc(q.explanation || '') +
+        '</div>';
+      document.getElementById('nextBtn').disabled = false;
+    }
+
+    function nextQuestion() {
+      var attempt = state.attempt;
+      var q = state.questions[attempt.current_index || 0];
+      var correct = (attempt.correct_count || 0) + (state.picked === q.correct_index ? 1 : 0);
+      var isLast = (attempt.current_index || 0) >= attempt.total_questions - 1;
+      var body = { current_index: (attempt.current_index || 0) + 1, correct_count: correct };
+      if (isLast) body.status = 'completed';
+      document.getElementById('nextBtn').disabled = true;
+      api('/api/my-challenges/' + attempt.id, 'PUT', body).then(function (updated) {
+        state.attempt = updated;
+        state.picked = null;
+        renderQuiz();
+      }).catch(function (err) {
+        toast(err.message, 'error');
+        document.getElementById('nextBtn').disabled = false;
+      });
+    }
+
+    // Keyboard shortcuts during quiz
+    document.addEventListener('keydown', function (e) {
+      var quizView = document.getElementById('quizView');
+      if (quizView.classList.contains('hidden')) return;
+      if (e.key >= '1' && e.key <= '4') {
+        var idx = Number(e.key) - 1;
+        var opts = document.querySelectorAll('#options .option-btn');
+        if (opts[idx] && state.picked === null) pick(idx);
+      } else if (e.key === 'Enter') {
+        var nb = document.getElementById('nextBtn');
+        if (nb && !nb.disabled) nb.click();
+      }
+    });
+
+    /* ---- My Challenges ---- */
+    document.querySelectorAll('#mineFilters .filter-pill').forEach(function (b) {
+      b.onclick = function () {
+        state.mineFilter = b.dataset.status;
+        document.querySelectorAll('#mineFilters .filter-pill').forEach(function (x) {
+          x.classList.toggle('on', x === b);
+        });
+        renderMine();
+      };
+    });
+
+    function loadMine() {
+      api('/api/my-challenges').then(function (data) {
+        state.myAttempts = data.challenges || [];
+        renderMine();
+      }).catch(function (err) { toast(err.message, 'error'); });
+    }
+
+    function renderMine() {
+      var box = document.getElementById('mineList');
+      var list = state.myAttempts.filter(function (a) {
+        return state.mineFilter === 'all' || a.status === state.mineFilter;
+      });
+      box.innerHTML = '';
+      if (!list.length) {
+        box.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><p style="margin:0 0 10px;font-weight:600">No challenge attempts here yet</p><button type="button" class="btn btn-primary btn-sm" id="goChallengesBtn">Explore Challenges</button></div>';
+        document.getElementById('goChallengesBtn').onclick = function () { showTab('challenges'); };
+        return;
+      }
+      list.forEach(function (a, i) {
+        var row = document.createElement('div');
+        row.className = 'attempt-row';
+        row.style.setProperty('--i', i);
+        var badgeCls = a.status === 'completed' ? 'badge-done' : (a.status === 'active' ? 'badge-active' : 'badge-abandoned');
+        var total = Math.max(1, a.total_questions || 1);
+        var pct = a.status === 'completed' ? 100 : Math.round(((a.current_index || 0) / total) * 100);
+        var sub = a.status === 'completed'
+          ? ('Score: ' + a.score + '% (' + a.correct_count + '/' + a.total_questions + ')')
+          : ('Question ' + Math.min(total, (a.current_index || 0) + 1) + ' of ' + a.total_questions);
+
+        row.innerHTML =
+          '<div>' +
+            '<div class="flex" style="margin-bottom:4px"><span class="badge ' + badgeCls + '">' + esc(a.status) + '</span>' +
+            (a.category ? '<span class="muted small">' + esc(a.category) + '</span>' : '') + '</div>' +
+            '<div style="font-weight:700;font-size:15.5px">' + esc(a.title) + '</div>' +
+            '<div class="muted small">' + esc(sub) + '</div>' +
+            (a.status === 'active' ? '<div class="attempt-progress"><span style="width:' + pct + '%"></span></div>' : '') +
+          '</div>' +
+          '<div class="flex" style="flex-wrap:wrap"></div>';
+
+        var actions = row.lastElementChild;
+        if (a.status === 'active') {
+          var resume = document.createElement('button');
+          resume.type = 'button';
+          resume.className = 'btn btn-primary btn-sm';
+          resume.textContent = 'Continue';
+          resume.onclick = function () { resumeAttempt(a.id, a.challenge_id); };
+          actions.appendChild(resume);
+
+          var abandon = document.createElement('button');
+          abandon.type = 'button';
+          abandon.className = 'btn btn-ghost btn-sm';
+          abandon.textContent = 'Abandon';
+          abandon.onclick = function () {
+            api('/api/my-challenges/' + a.id + '/abandon', 'POST')
+              .then(function () { toast('Challenge abandoned'); loadMine(); })
+              .catch(function (err) { toast(err.message, 'error'); });
+          };
+          actions.appendChild(abandon);
+        }
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-danger-ghost btn-sm';
+        del.textContent = 'Delete';
+        del.onclick = function () {
+          api('/api/my-challenges/' + a.id, 'DELETE')
+            .then(function () { toast('Attempt removed'); loadMine(); })
+            .catch(function (err) { toast(err.message, 'error'); });
+        };
+        actions.appendChild(del);
+        box.appendChild(row);
+      });
+    }
+
+    /* ---- Admin Studio ---- */
+    function renderDraftList() {
+      document.getElementById('qCount').textContent = state.draft.length + ' question' + (state.draft.length === 1 ? '' : 's') + ' in draft';
+      var list = document.getElementById('draftList');
+      list.innerHTML = '';
+      state.draft.forEach(function (q, idx) {
+        var item = document.createElement('div');
+        item.className = 'draft-q-item';
+        item.innerHTML =
+          '<div><strong>' + (idx + 1) + '. ' + esc(q.prompt) + '</strong>' +
+          '<div class="muted small">Answer: ' + esc(q.options[q.correct_index] || '') + '</div></div>' +
+          '<button type="button" class="btn btn-danger-ghost btn-sm">Remove</button>';
+        item.querySelector('button').onclick = function () {
+          state.draft.splice(idx, 1);
+          renderDraftList();
+        };
+        list.appendChild(item);
+      });
+    }
+
+    function resetAdminForm() {
+      state.editingChallengeId = null;
+      state.draft = [];
+      document.getElementById('adminFormTitle').textContent = 'Create Challenge';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('saveChallenge').textContent = 'Save challenge';
+      document.getElementById('chTitle').value = '';
+      document.getElementById('chDesc').value = '';
+      document.getElementById('chCat').value = 'Fiqh';
+      document.getElementById('chDiff').value = 'Beginner';
+      document.getElementById('chMin').value = '8';
+      document.getElementById('chPts').value = '50';
+      document.getElementById('chPub').checked = true;
+      renderDraftList();
+    }
+
+    document.getElementById('cancelEditBtn').onclick = resetAdminForm;
+
+    function loadChallengeIntoEditor(c) {
+      api('/api/challenges/' + c.id + '/questions').then(function (data) {
+        state.editingChallengeId = c.id;
+        state.draft = (data.questions || []).map(function (q) {
+          return {
+            prompt: q.prompt,
+            options: q.options,
+            correct_index: q.correct_index,
+            explanation: q.explanation || ''
+          };
+        });
+        document.getElementById('adminFormTitle').textContent = 'Edit Challenge';
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+        document.getElementById('saveChallenge').textContent = 'Update challenge';
+        document.getElementById('chTitle').value = c.title || '';
+        document.getElementById('chDesc').value = c.description || '';
+        document.getElementById('chCat').value = c.category || 'Fiqh';
+        document.getElementById('chDiff').value = c.difficulty || 'Beginner';
+        document.getElementById('chMin').value = c.minutes || 8;
+        document.getElementById('chPts').value = c.points || 50;
+        document.getElementById('chPub').checked = !!c.published;
+        renderDraftList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }).catch(function (err) { toast(err.message, 'error'); });
+    }
+
+    function loadAdmin() {
+      api('/api/challenges').then(function (data) {
+        var box = document.getElementById('adminList');
+        box.innerHTML = '';
+        var list = data.challenges || [];
+        if (!list.length) {
+          box.innerHTML = '<div class="empty-state"><p style="margin:0">No challenges created yet.</p></div>';
+          return;
+        }
+        list.forEach(function (c, i) {
+          var row = document.createElement('div');
+          row.className = 'attempt-row';
+          row.style.setProperty('--i', i);
+          row.innerHTML =
+            '<div>' +
+              '<div class="flex" style="margin-bottom:4px">' +
+                '<span class="badge ' + (c.published ? 'badge-live' : 'badge-draft') + '">' + (c.published ? 'Live' : 'Draft') + '</span>' +
+                '<span class="muted small">' + esc(c.category) + ' · ' + esc(c.difficulty) + '</span>' +
+              '</div>' +
+              '<div style="font-weight:700">' + esc(c.title) + '</div>' +
+              '<div class="muted small">' + c.question_count + ' questions · ' + c.minutes + ' min · ' + c.points + ' pts</div>' +
+            '</div>' +
+            '<div class="flex"></div>';
+
+          var actions = row.lastElementChild;
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-ghost btn-sm';
+          editBtn.textContent = 'Edit';
+          editBtn.onclick = function () { loadChallengeIntoEditor(c); };
+          actions.appendChild(editBtn);
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger-ghost btn-sm';
+          delBtn.textContent = 'Delete';
+          delBtn.onclick = function () {
+            api('/api/challenges/' + c.id, 'DELETE')
+              .then(function () {
+                if (state.editingChallengeId === c.id) resetAdminForm();
+                toast('Challenge deleted');
+                loadAdmin();
+              })
+              .catch(function (err) { toast(err.message, 'error'); });
+          };
+          actions.appendChild(delBtn);
+          box.appendChild(row);
+        });
+      }).catch(function (err) { toast(err.message, 'error'); });
+    }
+
+    document.getElementById('addQuestion').onclick = function () {
+      var prompt = document.getElementById('qPrompt').value.trim();
+      var options = [0, 1, 2, 3].map(function (i) { return document.getElementById('o' + i).value.trim(); });
+      if (!prompt || options.some(function (o) { return !o; })) {
+        toast('Please enter the question prompt and all 4 options', 'error');
+        return;
+      }
+      state.draft.push({
+        prompt: prompt,
+        options: options,
+        correct_index: Math.max(0, Math.min(3, parseInt(document.getElementById('qCorrect').value, 10) - 1 || 0)),
+        explanation: document.getElementById('qWhy').value.trim()
+      });
+      renderDraftList();
+      ['qPrompt', 'o0', 'o1', 'o2', 'o3', 'qWhy'].forEach(function (id) { document.getElementById(id).value = ''; });
+      toast('Question added to draft');
+    };
+
+    document.getElementById('saveChallenge').onclick = function () {
+      var title = document.getElementById('chTitle').value.trim();
+      if (!title) {
+        toast('Please enter a challenge title', 'error');
+        return;
+      }
+      var payload = {
+        title: title,
+        description: document.getElementById('chDesc').value.trim(),
+        category: document.getElementById('chCat').value.trim() || "Qur'an",
+        difficulty: document.getElementById('chDiff').value || 'Beginner',
+        minutes: parseInt(document.getElementById('chMin').value, 10) || 8,
+        points: parseInt(document.getElementById('chPts').value, 10) || 50,
+        published: document.getElementById('chPub').checked,
+        questions: state.draft
+      };
+      var isEdit = state.editingChallengeId !== null;
+      var url = isEdit ? ('/api/challenges/' + state.editingChallengeId) : '/api/challenges';
+      var method = isEdit ? 'PUT' : 'POST';
+
+      api(url, method, payload).then(function () {
+        toast(isEdit ? 'Challenge updated' : 'Challenge created');
+        resetAdminForm();
+        loadAdmin();
+      }).catch(function (err) { toast(err.message, 'error'); });
+    };
+
+    /* ---- Navigation & Boot ---- */
+    document.querySelectorAll('.tabs .tab-btn').forEach(function (b) {
+      b.onclick = function () { showTab(b.dataset.tab); };
+    });
+
+    function boot(user) {
+      state.user = user;
+      var displayName = user.name || user.email || 'Member';
+      document.getElementById('who').textContent = displayName;
+      document.getElementById('userAvatar').textContent = displayName.trim().charAt(0).toUpperCase();
+      document.getElementById('adminBadge').classList.toggle('hidden', !user.admin);
+      document.getElementById('adminTab').classList.toggle('hidden', !user.admin);
+      document.getElementById('date').value = state.date;
+      show('appView');
+      showTab('prayer');
+    }
+
+    if (state.token) {
+      api('/api/me').then(boot).catch(function () {
+        localStorage.removeItem('khutwah_token');
+        state.token = null;
+        show('authView');
+      });
+    } else {
+      show('authView');
+    }
+  })();
+</script>
+</body>
+</html>
